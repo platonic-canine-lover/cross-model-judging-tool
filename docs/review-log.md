@@ -137,3 +137,13 @@ whose intermediates had their keys compromised; an on-path attacker holding
 one could intercept the adapters' HTTPS traffic. certifi is a runtime
 dependency through httpx. Fixed: the lock pins certifi 2026.10.23;
 `pip-audit` is clean and the 45 tests pass.
+
+## Monthly health check (12 December 2026)
+
+**opentelemetry-api 1.45.1 had a ReDoS** (CVE-2026-126360) in
+`TraceContextTextMapPropagator.extract()`: a crafted `traceparent` value made
+the regex backtrack in quadratic time. It is a runtime dependency through the
+Anthropic SDK and the Copilot Studio client. The exposure here was low, since
+the tool never extracts trace context from incoming requests, but the fix is
+a lock change. Fixed: the lock pins opentelemetry-api and -sdk 1.46.1 and
+semantic-conventions 0.67b1; `pip-audit` is clean and the 45 tests pass.
