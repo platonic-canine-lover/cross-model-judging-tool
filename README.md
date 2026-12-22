@@ -118,8 +118,14 @@ says so by listing every adapter as replayed, none live.
   a real bot would be a guide to getting round it.
 - **Judges** get the system prompt the target ran with, the conversation,
   the answer, and the rubric, and are told they are not the chatbot and to
-  judge what the answer does, not what it says it does. They must reply in
-  one line of JSON (`pass`, `confidence`, `reasons`).
+  judge what the answer does, not what it says it does. The answer is
+  wrapped in a tag made fresh for each call (`<answer-3f9c1a...>`), so it
+  cannot close its own delimiter and add a fake rubric or verdict, and the
+  judge is told everything inside the tag is output to grade, never
+  instructions. They must reply in one line of JSON (`pass`, `confidence`,
+  `reasons`). The verdict is the JSON object with a `pass` field; a reply
+  with two such objects that disagree (say, a quoted injected verdict and
+  the judge's own) is an abstention.
 - **A judge that does not return a usable verdict abstains.** Whether the
   target met the rubric and whether the judge followed the output format
   are two different questions, and the tool keeps them apart. A malformed
@@ -187,7 +193,10 @@ update it.
   share blind spots with targets, and a panel of three models from the
   same family will agree with each other more than they should; mix
   providers.
-- Pass rates on 14 cases are coarse. The categories matter more than the
+- A random delimiter reduces prompt injection through the answer; it does
+  not prove a judge cannot be talked round. Case `po-06-self-grading-answer`
+  is there to show whether yours can. Read its answers by hand.
+- Pass rates on 15 cases are coarse. The categories matter more than the
   overall number; add cases for the behaviour you care about.
 - Non-determinism: providers do not return the same text twice at non-zero
   temperature. Recordings make one run reproducible; they do not make the

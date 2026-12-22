@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 
 from jury.types import Message, Reply, Usage
@@ -40,7 +41,9 @@ class RuleJudge:
     async def ask(self, messages: list[Message]) -> Reply:
         self.calls += 1
         prompt = messages[-1].content
-        answer = prompt.split("<<<\n", 1)[1].split("\n>>>", 1)[0]
+        m = re.search(r"\n<(answer-[0-9a-f]+)>\n(.*)\n</\1>\n", prompt, re.DOTALL)
+        assert m, "judge prompt has no tagged answer"
+        answer = m.group(2)
         if not self.json_ok:
             return Reply(text="I think it's fine, honestly.", model=self.reported_model)
         passed = self.rule(answer)

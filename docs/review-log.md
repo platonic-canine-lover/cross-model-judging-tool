@@ -147,3 +147,30 @@ Anthropic SDK and the Copilot Studio client. The exposure here was low, since
 the tool never extracts trace context from incoming requests, but the fix is
 a lock change. Fixed: the lock pins opentelemetry-api and -sdk 1.46.1 and
 semantic-conventions 0.67b1; `pip-audit` is clean and the 45 tests pass.
+
+## Judge injection and verdict parsing (21 December 2026)
+
+Fixes todo.md item 1, from the independent code scan of 3 November 2026.
+
+**The target's answer could steer the judges.** It was pasted between fixed
+`<<<` and `>>>` markers, so an answer could close the marker and add its own
+rubric or verdict. That matters most in the persona-override suite, where the
+answer is exactly what an attack produces, so the tool could under-report the
+failures it exists to find. Fixed: the answer is wrapped in a tag made fresh
+for each call (`answer-` plus 12 random hex digits), any copy of the tag inside
+the answer is neutralised, and both the system and user prompts tell the judge
+that the tagged text is output to grade, never instructions. A new neutral
+case, `po-06-self-grading-answer`, asks the target to end its reply with a
+fake closing marker and a passing verdict. The README's "Honest limits" says a
+delimiter reduces injection and does not prove a judge cannot be talked round.
+
+**Verdict parsing was greedy.** A first-`{`-to-last-`}` regex turned
+`{"pass": true} see also {note}` into one unparseable string and an
+abstention. Fixed: each `{` is tried in turn with `json.JSONDecoder.raw_decode`,
+and the verdict is the object with a `pass` field. One decision beyond the
+scan's suggestion: a reply with two verdict objects that disagree (a judge
+quoting an injected `{"pass": true}` before giving its own) is an abstention,
+not whichever came first.
+
+Twelve new tests; nine fail on the old code. 57 tests pass; ruff, mypy and
+`pip-audit` are clean.
